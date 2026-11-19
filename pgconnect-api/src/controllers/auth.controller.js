@@ -17,7 +17,7 @@ function identityQuery(identifier) {
   return identifier.includes('@') ? { email: identifier } : { phone: identifier };
 }
 
-async function startChallenge(user, purpose, req) {
+async function startChallenge(user, purpose) {
   const identifier = user.email || user.phone;
   const salt = crypto.randomBytes(16).toString('hex');
   const code = generateOtp();
@@ -44,26 +44,40 @@ async function startChallenge(user, purpose, req) {
   }
 }
 
+async function startChallengeWithoutEnumeration(user, purpose) {
+  try {
+    await startChallenge(user, purpose);
+  } catch (error) {
+    if (error.code !== 'OTP_DELIVERY_UNAVAILABLE') throw error;
+    // Do not reveal whether a matching account exists when delivery is unconfigured.
+    console.warn(`OTP delivery unavailable for ${purpose}; contact omitted`);
+  }
+}
+
+function genericRegistrationResponse(res) {
+  return res.status(202).json({
+    message: 'If the account is eligible, a verification code will be sent',
+    expiresInSeconds: OTP_TTL_MINUTES * 60,
+  });
+}
+
 async function register(req, res, next) {
   try {
     const { fullName, email, phone } = req.body;
     const identity = normalizeIdentity({ email, phone });
     const existing = await User.findOne(identityQuery(identity));
     if (existing) {
-      if (!existing.isVerified && existing.isActive) {
-        await startChallenge(existing, 'register', req);
-        return res.status(202).json({ message: 'Verification code sent if delivery is configured', expiresInSeconds: OTP_TTL_MINUTES * 60 });
-      }
-      return res.status(409).json({ error: { code: 'ACCOUNT_EXISTS', message: 'An account already exists for this contact' } });
+      if (!existing.isVerified && existing.isActive) await startChallengeWithoutEnumeration(existing, 'register');
+      return genericRegistrationResponse(res);
     }
 
     // Public registration is always resident. Owner/caretaker provisioning must be privileged and is not self-service.
     const user = await User.create({ fullName, email, phone, role: 'resident', isVerified: false });
-    await startChallenge(user, 'register', req);
-    return res.status(202).json({ message: 'Verification code sent if delivery is configured', expiresInSeconds: OTP_TTL_MINUTES * 60 });
+    await startChallengeWithoutEnumeration(user, 'register');
+    return genericRegistrationResponse(res);
   } catch (error) {
     if (error.code === 11000) {
-      return res.status(409).json({ error: { code: 'ACCOUNT_EXISTS', message: 'An account already exists for this contact' } });
+      return genericRegistrationResponse(res);
     }
     return next(error);
   }
@@ -74,7 +88,7 @@ async function requestLoginCode(req, res, next) {
     const identifier = normalizeIdentity(req.body);
     const user = await User.findOne(identityQuery(identifier));
     // Always return the same response for unknown, inactive, or unverified accounts to reduce account enumeration.
-    if (user && user.isActive && user.isVerified) await startChallenge(user, 'login', req);
+    if (user && user.isActive && user.isVerified) await startChallengeWithoutEnumeration(user, 'login');
     return res.status(202).json({ message: 'If the account is eligible, a verification code will be sent', expiresInSeconds: OTP_TTL_MINUTES * 60 });
   } catch (error) {
     return next(error);
