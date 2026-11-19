@@ -14,6 +14,7 @@ app.get('/', (_req, res) => {
   res.json({ service: 'pgconnect-api', message: 'PGConnect API is running' });
 });
 app.use('/health', healthRoutes);
+app.get('/ready', healthRoutes.readinessHandler);
 app.use('/auth', authRoutes);
 
 app.use((_req, res) => {
