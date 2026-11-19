@@ -3,10 +3,12 @@ const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const controller = require('../controllers/auth.controller');
 const { authenticate } = require('../middleware/auth.middleware');
+const { createAccountThrottle } = require('../services/account-throttle.service');
 
 const router = express.Router();
 const otpLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false });
 const authLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false });
+const accountOtpLimiter = createAccountThrottle({ scope: 'otp', windowMs: 15 * 60_000, limit: 5 });
 const email = z.string().trim().email().max(254).transform((value) => value.toLowerCase());
 const phone = z.string().trim().regex(/^\+[1-9]\d{7,14}$/, 'Phone must be in E.164 format');
 const contactFields = { email: email.optional(), phone: phone.optional() };
@@ -42,9 +44,9 @@ const verifySchema = z.object({
   .refine((v) => !(v.email && v.phone), 'Provide only one contact identifier');
 const refreshSchema = z.object({ refreshToken: z.string().min(20).max(4096) });
 
-router.post('/register', otpLimiter, validate(registerSchema), controller.register);
-router.post('/login', otpLimiter, validate(contactSchema), controller.requestLoginCode);
-router.post('/otp/verify', otpLimiter, validate(verifySchema), controller.verifyCode);
+router.post('/register', otpLimiter, validate(registerSchema), accountOtpLimiter, controller.register);
+router.post('/login', otpLimiter, validate(contactSchema), accountOtpLimiter, controller.requestLoginCode);
+router.post('/otp/verify', otpLimiter, validate(verifySchema), accountOtpLimiter, controller.verifyCode);
 router.post('/refresh', authLimiter, validate(refreshSchema), controller.refresh);
 router.post('/logout', authLimiter, validate(refreshSchema), controller.logout);
 router.get('/me', authenticate, controller.me);
