@@ -1,0 +1,8 @@
+spring:
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/pgconnect?replicaSet=rs0&serverSelectionTimeoutMS=2000}
+
+logging:
+  level:
+    com.pgconnect: DEBUG

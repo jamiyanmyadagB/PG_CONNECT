@@ -1,0 +1,52 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: pgconnect-api
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/pgconnect?serverSelectionTimeoutMS=2000}
+      auto-index-creation: false
+  jackson:
+    default-property-inclusion: non_null
+
+app:
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
+  mongodb:
+    # Driver timeout bound, so readiness answers DOWN quickly instead of hanging.
+    timeout-ms: ${MONGODB_TIMEOUT_MS:2000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+      group:
+        # Readiness must depend on Mongo so an orchestrator stops routing while it is down;
+        # liveness must not, so the process is never restarted because a dependency is down.
+        readiness:
+          include: readinessState,mongo
+        liveness:
+          include: livenessState
+  health:
+    mongo:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    level: "%5p [%X{traceId:-}]"

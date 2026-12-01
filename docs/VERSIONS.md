@@ -1,42 +1,72 @@
-# Versions and licenses
+# PGConnect — versions (Phase 0)
 
-Every version here was taken from an official source (release notes or the artifact repository
-metadata), never from memory. Reasons are recorded next to each choice.
+## Environment
 
-## Android app (`pgconnect-android`)
+| Tool | Version |
+|---|---|
+| JDK | Temurin 21.0.13.1 LTS |
+| Maven | Apache Maven 3.9.15 |
+| Gradle | 9.3.1 wrapper (Android project) |
+| Android SDK | platforms 34/35/36.1/37.0, build‑tools 34–37 |
+| AGP | 9.1.1 |
+| Kotlin | 2.2.10 |
+| Docker | 29.4.0 / Compose v2.29.4 |
+| Git | 2.56.0 |
 
-| Tool | Version | Why |
-|---|---|---|
-| Gradle | 9.3.1 | Minimum Gradle for AGP 9.1.1 per the AGP 9.1 release notes; already present in the local Gradle cache. |
-| Android Gradle Plugin | 9.1.1 | Current stable 9.1 line; release notes state it supports Android API 37.0 and lower and requires Gradle 9.3.1 / KGP 2.2.10. |
-| Kotlin (KGP) | 2.2.10 | The KGP version AGP 9.1.1 depends on at runtime; declared only through `org.jetbrains.kotlin.plugin.compose`. |
-| Kotlin mode | AGP **built-in Kotlin** | AGP 9.0+ enables built-in Kotlin. Applying `org.jetbrains.kotlin.android` with AGP 9.1's new DSL fails (`ApplicationExtensionImpl cannot be cast to BaseExtension`), so the module follows the official migration: no `kotlin-android` plugin. |
-| Compose BOM | 2026.06.01 | Newest BOM in Google's Maven metadata that targets a compileSdk this toolchain supports; maps core Compose to the 1.11 line and Material 3 to 1.4.x. |
-| compileSdk | 37 | Installed platform (`android-37.0`); AGP 9.1.1 supports API 37.0. |
-| targetSdk | 36 | Google Play requires new apps and updates to target Android 16 (API 36) from 31 Aug 2026. |
-| minSdk | 26 | Fixed by AGENTS.md section 2. |
-| JDK | 21 (Temurin) | Installed JDK; modules compile to Java/Kotlin target 17, which AGP 9 recommends. |
-| ktlint Gradle plugin | 14.2.0 | Latest stable (12 Mar 2026) on the Gradle Plugin Portal. |
-| detekt | 1.23.8 | Latest **stable** 1.x (detekt 2.x is still alpha, so it was not adopted). |
-| JUnit | 4.13.2 | Standard JVM test runner for the design-system unit tests. |
+## Backend dependencies
 
-Notes:
-- AndroidX versions (core-ktx 1.19.1, activity-compose 1.13.0, lifecycle 2.11.1) come from Google's
-  Maven metadata.
+| Dependency | Version |
+|---|---|
+| Spring Boot | 4.2.0 (via spring‑boot‑starter‑parent) |
+| spring‑boot‑starter‑web | 4.2.0 |
+| spring‑boot‑starter‑validation | 4.2.0 |
+| spring‑boot‑starter‑actuator | 4.2.0 |
+| spring‑boot‑starter‑data‑mongodb | 4.2.0 |
+| springdoc‑openapi‑starter‑webmvc‑ui | 3.2.1 |
+| Testcontainers (mongodb, junit‑jupiter) | 1.21.4 |
+| Mongo driver | 5.13.0 (managed by Spring Boot) |
+| Java | 21 |
 
-## Font
+## Android dependencies
 
-**Plus Jakarta Sans** by Tokotype, licensed under the **SIL Open Font License 1.1**
-(`https://github.com/tokotype/PlusJakartaSans/blob/master/OFL.txt`). Licensed for bundling and
-redistribution with the app; the license permits inclusion in commercial software. Files bundled
-in `app/src/main/res/font/`:
+| Dependency | Version |
+|---|---|
+| Compose BOM | 2026.06.01 |
+| Activity Compose | 1.13.0 |
+| Lifecycle | 2.11.1 |
+| Core KTX | 1.19.1 |
+| Navigation Compose | 2.10.2 |
+| Hilt | 2.60.1 (+ hilt‑navigation‑compose 1.4.0) |
+| KSP | 2.2.10‑2.0.2 |
+| Retrofit | 3.0.0 (+ converter‑kotlinx‑serialization 3.0.0) |
+| OkHttp | 5.5.1 (+ logging‑interceptor 5.5.1) |
+| kotlinx‑serialization‑json | 1.9.0 |
+| Room | 2.8.5 |
+| Material 3 | via Compose BOM |
+| JUnit | 4.13.2 |
+| ktlint plugin | 14.2.0 |
+| Detekt | 1.23.8 |
 
-- `plus_jakarta_sans_regular.ttf` (400)
-- `plus_jakarta_sans_medium.ttf` (500)
-- `plus_jakarta_sans_semibold.ttf` (600)
-- `plus_jakarta_sans_bold.ttf` (700)
+## Licenses
+
+| Asset | License |
+|---|---|
+| Plus Jakarta Sans (bundled font) | SIL Open Font License 1.1 — see `pgconnect-android/app/src/main/res/font/` |
+| Design system icons (`ic_*.xml`) | Original artwork by the PGConnect team (24 dp grid, 1.8 dp rounded stroke); no third‑party artwork copied |
+| Spring Boot & dependencies | Apache 2.0 |
+| Compose / AndroidX / Hilt / Room / Retrofit / OkHttp / kotlinx‑serialization | Apache 2.0 |
+| Testcontainers | Apache 2.0 |
+| MongoDB | SSPL (server‑side only) |
+
+## Fonts
+
+- **Plus Jakarta Sans** — bundled as `pgconnect-android/app/src/main/res/font/plus_jakarta_sans.xml` (OFL 1.1). Used for all text styles (`PgType`).
 
 ## Icons
 
-All icons in `app/src/main/res/drawable/ic_*.xml` are original PGConnect vector artwork drawn on a
-24dp grid (1.8dp rounded strokes). No artwork was copied from the reference screenshot.
+- 19 original vector drawables under `pgconnect-android/app/src/main/res/drawable/ic_*.xml`. Drawn on the 24 dp grid with 1.8 dp rounded strokes; no artwork from the reference image was copied.
+
+## Notice
+
+- `docs/screens/style-reference.jpeg` referenced by AGENTS.md §20 is not in the repository; the look was built from the written spec only.
+- The backend (`pgconnect-api`) is an Express + Mongoose service on `develop`; AGENTS.md §2 expects a Java/Spring backend. Phase 0 adds `pgconnect-api-java/` as the Spring Boot skeleton; the Node service is left untouched and the conflict is recorded in PROGRESS.md.

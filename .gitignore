@@ -38,3 +38,16 @@ pasted_content.txt
 *.log
 .DS_Store
 Thumbs.db
+
+# Android (Gradle)
+pgconnect-android/.gradle/
+pgconnect-android/app/build/
+pgconnect-android/build/
+pgconnect-android/local.properties
+pgconnect-android/app/schemas/
+
+# Maven
+pgconnect-api-java/target/
+
+# Docker
+pgconnect-api-java/.mvn/wrapper/maven-wrapper.jar
