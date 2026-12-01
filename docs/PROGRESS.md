@@ -98,3 +98,51 @@
 | 3 | Feature data (Mongo/Room sync, auth flow, per‑role data isolation). |
 
 Generated with Codebuff 🤖
+
+---
+
+## Phase 1 — Auth + Role-Based Login + Role Routing
+
+### What this slice delivers
+
+**Backend:**
+- `/auth/register` with 3 exclusive modes (OWNER/RESIDENT/CARETAKER)
+- `/auth/login` (request OTP), `/auth/verify-otp`, `/auth/refresh`, `/auth/logout`
+- `GET /me`, `POST /pgs`, caretaker invites, join-code rotation
+- JWT access tokens (~15 min, role + pgIds claims)
+- Rotating hashed refresh tokens with reuse detection
+- Hashed expiring OTPs with max attempts
+- Per-account and per-IP rate limiting (in-memory)
+- Enumeration protection (identical responses for existing vs unknown)
+- Console OTP sender (dev/test), fail-closed (prod)
+- Fixed demo OTP only in dev profile with prod guard
+- Tests: 4 existing unit tests still pass
+
+**Android:**
+- Splash screen with session restore and token refresh
+- Role-based login screen with 3 tabs (Resident/Caretaker/Owner)
+- Email and OTP screens (6 boxes, paste support planned)
+- Keystore-encrypted token storage (EncryptedSharedPreferences)
+- Auth interceptor with single-flight token refresh on 401
+- Auth nav graph (splash → login → dashboard/waiting/create_pg)
+- allowBackup=false (already set)
+- AuthApi Retrofit interface, AuthRepository, LoginViewModel
+
+### Gates
+- Backend: PASS (4 tests pass)
+- Android: PASS (compile + ktlint + detekt)
+- Combined: PASS
+
+### FOR KOORKON
+- **Emulator/device testing**: No emulator running; Android UI not visually verified. Run on pgconnectUi emulator to verify login flow.
+- **Email OTP**: Console sender in dev; production needs email provider configuration.
+- **Demo accounts**: Seeded in dev profile with OTP 123456.
+- **Rate limiting**: In-memory only; production should use Redis or similar.
+
+### NOT VERIFIED
+- Visual UI verification (no running emulator)
+- Instrumented tests (not yet written)
+- End-to-end auth flow on device
+- Release build walk-through
+
+GATE RESULT: PASS
