@@ -7,14 +7,17 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.pgconnect.app.auth.ui.login.LoginScreen
+import com.pgconnect.app.auth.ui.splash.SplashScreen
 import com.pgconnect.app.designsystem.effects.rememberAnimationsEnabled
 import com.pgconnect.app.designsystem.effects.rememberReducedEffectsDefault
 import com.pgconnect.app.designsystem.theme.AppRole
 import com.pgconnect.app.designsystem.theme.PgConnectTheme
-import com.pgconnect.app.ui.ServerStatusScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -37,13 +40,40 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun PgNavHost(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = "home") {
-        composable("home") { HomePlaceholder() }
-        composable("server_status") { ServerStatusScreen() }
+    NavHost(navController = navController, startDestination = "splash") {
+        composable("splash") {
+            SplashScreen(onNavigate = { dest ->
+                navController.navigate(dest) {
+                    popUpTo("splash") { inclusive = true }
+                }
+            })
+        }
+        composable("login") {
+            LoginScreen(onLoginSuccess = { role, status ->
+                val dest = when (status) {
+                    "PENDING_ALLOCATION" -> "waiting"
+                    "PENDING_ONBOARDING" -> "create_pg"
+                    else -> "dashboard/$role"
+                }
+                navController.navigate(dest) {
+                    popUpTo("login") { inclusive = true }
+                }
+            })
+        }
+        composable("waiting") {
+            // Resident waiting for room allocation
+            androidx.compose.material3.Text("Waiting for room allocation...")
+        }
+        composable("create_pg") {
+            // Owner create PG onboarding
+            androidx.compose.material3.Text("Create your PG")
+        }
+        composable(
+            "dashboard/{role}",
+            arguments = listOf(navArgument("role") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            val role = backStackEntry.arguments?.getString("role") ?: "RESIDENT"
+            androidx.compose.material3.Text("Dashboard: $role")
+        }
     }
-}
-
-@Composable
-private fun HomePlaceholder() {
-    androidx.compose.material3.Text("PGConnect — server status at /server_status")
 }

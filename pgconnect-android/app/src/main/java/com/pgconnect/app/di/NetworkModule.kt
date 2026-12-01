@@ -1,6 +1,8 @@
 package com.pgconnect.app.di
 
 import com.pgconnect.app.BuildConfig
+import com.pgconnect.app.auth.api.AuthApi
+import com.pgconnect.app.auth.data.AuthInterceptor
 import com.pgconnect.app.data.remote.HealthApi
 import dagger.Module
 import dagger.Provides
@@ -23,9 +25,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun okHttpClient(): OkHttpClient =
+    fun okHttpClient(authInterceptor: AuthInterceptor): OkHttpClient =
         OkHttpClient
             .Builder()
+            .addInterceptor(authInterceptor)
             .addInterceptor(
                 HttpLoggingInterceptor().apply {
                     level = HttpLoggingInterceptor.Level.BASIC
@@ -40,7 +43,7 @@ object NetworkModule {
     ): Retrofit =
         Retrofit
             .Builder()
-            .baseUrl(BuildConfig.API_ORIGIN + "/")
+            .baseUrl(BuildConfig.API_BASE_URL + "/")
             .client(client)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
@@ -48,4 +51,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun healthApi(retrofit: Retrofit): HealthApi = retrofit.create(HealthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun authApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
 }
