@@ -63,7 +63,7 @@ jobs:
         working-directory: pgconnect-android
         run: ./gradlew lint ktlintCheck detekt testDevDebugUnitTest assembleDevDebug assembleProdRelease bundleProdRelease
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: app-dev-debug
           path: pgconnect-android/app/build/outputs/apk/dev/debug/app-dev-debug.apk
