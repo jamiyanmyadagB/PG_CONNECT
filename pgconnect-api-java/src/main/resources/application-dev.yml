@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pgconnect}
+    username: ${SPRING_DATASOURCE_USERNAME:pgconnect}
+    password: ${SPRING_DATASOURCE_PASSWORD:pgconnect}
+
+app:
+  auth:
+    demo-otp-enabled: true
+    demo-otp: "123456"
+  ai:
+    provider: ${AI_PROVIDER:auto}          # auto | gemini | openrouter
+    model: ${AI_MODEL:}                   # optional override; empty = provider default
+    connect-timeout-seconds: 5
+    read-timeout-seconds: 8
+    # API keys are read from env vars (never committed): GEMINI_API_KEY / OPENROUTER_API_KEY
+
+logging:
+  level:
+    com.pgconnect: DEBUG

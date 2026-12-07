@@ -1,0 +1,6 @@
+FROM alpine:3.20
+RUN apk add --no-cache bash curl python3 postgresql-client && ln -sf /usr/bin/python3 /usr/bin/python
+WORKDIR /seed
+COPY seed.sh .
+RUN sed -i 's/\r$//' seed.sh && chmod +x seed.sh
+ENTRYPOINT ["./seed.sh"]

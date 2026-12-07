@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: "maven"
+    directory: "/pgconnect-api-java"
+    schedule:
+      interval: "weekly"
+    groups:
+      spring-boot:
+        patterns:
+          - "org.springframework.boot:*"
+          - "org.springframework.*"
+      testcontainers:
+        patterns:
+          - "org.testcontainers:*"
+
+  - package-ecosystem: "gradle"
+    directory: "/pgconnect-android"
+    schedule:
+      interval: "weekly"
+    groups:
+      compose:
+        patterns:
+          - "androidx.compose:*"
+      hilt:
+        patterns:
+          - "com.google.dagger:hilt-*"
+      room:
+        patterns:
+          - "androidx.room:*"
+
+  - package-ecosystem: "npm"
+    directory: "/pgconnect-api"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.jar binary
+*.ttf binary
+*.zip binary
+
+*.bat text eol=crlf
+gradlew text eol=lf
+mvnw text eol=lf

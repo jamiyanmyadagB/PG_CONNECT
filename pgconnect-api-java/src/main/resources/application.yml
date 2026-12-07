@@ -1,0 +1,71 @@
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+
+spring:
+  application:
+    name: pgconnect-api
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pgconnect?TimeZone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:pgconnect}
+    password: ${SPRING_DATASOURCE_PASSWORD:pgconnect}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      initialization-fail-timeout: 0
+      connection-timeout: 2000
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        boot:
+          allow_jdbc_metadata_access: false
+        jdbc:
+          time_zone: UTC
+    open-in-view: false
+  jackson:
+    default-property-inclusion: non_null
+
+app:
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8081}
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-change-in-prod-must-be-at-least-32-chars-long}
+    access-minutes: ${JWT_ACCESS_MINUTES:15}
+  auth:
+    max-otp-attempts: ${AUTH_MAX_OTP_ATTEMPTS:5}
+    otp-expiry-minutes: ${AUTH_OTP_EXPIRY_MINUTES:5}
+    refresh-token-days: ${AUTH_REFRESH_TOKEN_DAYS:30}
+    demo-otp-enabled: ${AUTH_DEMO_OTP_ENABLED:false}
+    demo-otp: ${AUTH_DEMO_OTP:000000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+      group:
+        # Readiness depends on the DB so an orchestrator stops routing while it is down;
+        # liveness must not, so the process is never restarted because a dependency is down.
+        readiness:
+          include: readinessState,db
+        liveness:
+          include: livenessState
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    level: "%5p [%X{traceId:-}]"
